@@ -61,7 +61,7 @@ uploadBtn.addEventListener("click", async function (event) {
 
         const { data, error } = await supabaseClient
             .storage
-            .from("cube-docs")
+            .from("upload")
             .upload(uniqueName, file, {
                 contentType: "text/plain",
                 upsert: false
