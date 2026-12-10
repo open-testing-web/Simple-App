@@ -17,38 +17,51 @@ function displayName(name) {
 }
 
 async function loadDocuments() {
-    fileStatus.textContent = "Loading documents...";
+    fileStatus.textContent = "Connecting to CUBE storage...";
     fileList.innerHTML = "";
 
-    const { data, error } = await supabaseClient
-        .storage
-        .from("cube-storage")
-        .list("", {
-            limit: 100,
-            offset: 0,
-            sortBy: {
-                column: "created_at",
-                order: "desc"
-            }
-        });
-
-    if (error) {
-        fileStatus.textContent = "Error loading documents: " + error.message;
+    if (typeof supabaseClient === "undefined") {
+        fileStatus.textContent = "Error: Supabase client was not initialized. Check supabase.js.";
         return;
     }
 
-    documents = (data || []).filter(file =>
-        file.name && file.name.toLowerCase().endsWith(".txt")
-    );
+    try {
+        const { data, error } = await supabaseClient
+            .storage
+            .from("cube-storage")
+            .list("", {
+                limit: 100,
+                offset: 0,
+                sortBy: {
+                    column: "created_at",
+                    order: "desc"
+                }
+            });
 
-    displayDocuments(documents);
+        if (error) {
+            throw error;
+        }
+
+        documents = (data || []).filter(file =>
+            file.name &&
+            file.name.toLowerCase().endsWith(".txt")
+        );
+
+        displayDocuments(documents);
+
+    } catch (error) {
+        console.error("CUBE document loading error:", error);
+        fileStatus.textContent = "Could not load documents: " + error.message;
+    }
 }
 
 function displayDocuments(files) {
     fileList.innerHTML = "";
 
     if (files.length === 0) {
-        fileStatus.textContent = "No documents found.";
+        fileStatus.textContent = documents.length === 0
+            ? "No text documents found in CUBE storage."
+            : "No documents match your search.";
         return;
     }
 
@@ -110,67 +123,35 @@ function displayDocuments(files) {
 async function previewFile(fileName) {
     previewTitle.textContent = displayName(fileName);
     previewText.textContent = "Loading preview...";
-
     previewModal.style.display = "flex";
 
-    const { data, error } = await supabaseClient
-        .storage
-        .from("cube-storage")
-        .download(fileName);
+    try {
+        const { data, error } = await supabaseClient
+            .storage
+            .from("cube-storage")
+            .download(fileName);
 
-    if (error) {
-        previewText.textContent = "Unable to preview document: " + error.message;
-        return;
+        if (error) {
+            throw error;
+        }
+
+        previewText.textContent = await data.text();
+
+    } catch (error) {
+        previewText.textContent = "Preview failed: " + error.message;
     }
-
-    previewText.textContent = await data.text();
 }
 
 async function downloadFile(fileName) {
-    const { data, error } = await supabaseClient
-        .storage
-        .from("cube-storage")
-        .download(fileName);
+    fileStatus.textContent = "Preparing download...";
 
-    if (error) {
-        fileStatus.textContent = "Download failed: " + error.message;
-        return;
-    }
+    try {
+        const { data, error } = await supabaseClient
+            .storage
+            .from("cube-storage")
+            .download(fileName);
 
-    const url = URL.createObjectURL(data);
-    const link = document.createElement("a");
+        if (error) {
+            throw error;
+        }
 
-    link.href = url;
-    link.download = displayName(fileName);
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(() => {
-        URL.revokeObjectURL(url);
-    }, 1000);
-}
-
-searchBox.addEventListener("input", () => {
-    const search = searchBox.value.toLowerCase();
-
-    const filtered = documents.filter(file =>
-        displayName(file.name).toLowerCase().includes(search)
-    );
-
-    displayDocuments(filtered);
-});
-
-closePreview.addEventListener("click", () => {
-    previewModal.style.display = "none";
-});
-
-previewModal.addEventListener("click", event => {
-    if (event.target === previewModal) {
-        previewModal.style.display = "none";
-    }
-});
-
-loadDocuments();
-```
