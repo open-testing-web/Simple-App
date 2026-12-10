@@ -44,11 +44,11 @@ uploadBtn.addEventListener("click", async function (event) {
         return;
     }
 
-    if (!window.supabase) {
+    if (typeof supabaseClient === "undefined") {
         showToast({
             type: "error",
             title: "Connection Error",
-            message: "The Supabase library did not load."
+            message: "Supabase has not been initialized."
         });
         return;
     }
@@ -61,24 +61,15 @@ uploadBtn.addEventListener("click", async function (event) {
 
         const { data, error } = await supabaseClient
             .storage
-            .from("upload")
+            .from("cube-storage")
             .upload(uniqueName, file, {
                 contentType: "text/plain",
                 upsert: false
             });
 
         if (error) {
-    console.log("SUPABASE UPLOAD ERROR:", error);
-
-    alert(
-        "Upload Error\n\n" +
-        "Message: " + error.message + "\n" +
-        "Status: " + error.statusCode + "\n" +
-        "Error: " + error.error
-    );
-
-    throw error;
-}
+            throw error;
+        }
 
         showToast({
             type: "success",
@@ -101,11 +92,6 @@ uploadBtn.addEventListener("click", async function (event) {
             type: "error",
             title: "Upload Failed",
             message: error.message || "Something went wrong."
-        });
-
-        console.log("Error details:", {
-            statusCode: error.statusCode,
-            error: error.error
         });
 
     } finally {
