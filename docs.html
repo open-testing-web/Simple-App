@@ -19,8 +19,17 @@
     <hr>
     <br>
     <div class="docs-title">
-    <label>Search: </label><input placeholder="Search..." type="search" spellcheck="true" class="search-box">
-    </div>
+    <label>Search: </label>
+    <input
+        id="searchBox"
+        placeholder="Search documents..."
+        type="search"
+        spellcheck="true"
+        class="search-box"
+    >
+</div>
+<div id="fileStatus">Loading documents...</div>
+<div id="fileList"></div>
     <footer class="docs-tabs">
         <button title="Math">Math</button>
         <button title="Science">Science</button>
@@ -31,4 +40,5 @@
 </body>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
+<script src="docs-script.js"></script>
 </html>
