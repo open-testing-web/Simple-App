@@ -1,109 +1,177 @@
-
+```javascript
 const fileList = document.getElementById("fileList");
 const fileStatus = document.getElementById("fileStatus");
 const searchBox = document.getElementById("searchBox");
 
-let uploadedFiles = [];
+const previewModal = document.getElementById("previewModal");
+const previewTitle = document.getElementById("previewTitle");
+const previewText = document.getElementById("previewText");
+const closePreview = document.getElementById("closePreview");
 
-async function loadFiles() {
-    fileStatus.textContent = "Loading documents...";
-    fileList.replaceChildren();
+let documents = [];
 
-    try {
-        const { data, error } = await supabaseClient
-            .storage
-            .from("cube-storage")
-            .list("", {
-                limit: 100,
-                offset: 0,
-                sortBy: {
-                    column: "created_at",
-                    order: "desc"
-                }
-            });
-
-        if (error) {
-            throw error;
-        }
-
-        uploadedFiles = data.filter(file =>
-            file.name && file.name.toLowerCase().endsWith(".txt")
-        );
-
-        displayFiles(uploadedFiles);
-
-    } catch (error) {
-        console.error("Document loading error:", error);
-        fileStatus.textContent =
-            "Could not load documents: " + error.message;
-    }
+function displayName(name) {
+    return name.replace(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/i,
+        ""
+    );
 }
 
-function displayFiles(files) {
-    fileList.replaceChildren();
+async function loadDocuments() {
+    fileStatus.textContent = "Loading documents...";
+    fileList.innerHTML = "";
+
+    const { data, error } = await supabaseClient
+        .storage
+        .from("cube-storage")
+        .list("", {
+            limit: 100,
+            offset: 0,
+            sortBy: {
+                column: "created_at",
+                order: "desc"
+            }
+        });
+
+    if (error) {
+        fileStatus.textContent = "Error loading documents: " + error.message;
+        return;
+    }
+
+    documents = (data || []).filter(file =>
+        file.name && file.name.toLowerCase().endsWith(".txt")
+    );
+
+    displayDocuments(documents);
+}
+
+function displayDocuments(files) {
+    fileList.innerHTML = "";
 
     if (files.length === 0) {
         fileStatus.textContent = "No documents found.";
         return;
     }
 
-    fileStatus.textContent =
-        `Showing ${files.length} document(s).`;
+    fileStatus.textContent = files.length + " document(s) found.";
 
     files.forEach(file => {
-        const fileBox = document.createElement("div");
-        fileBox.className = "docs-file";
+        const card = document.createElement("div");
+        card.className = "document-card";
 
-        const name = document.createElement("span");
-        name.textContent = file.name;
+        const info = document.createElement("div");
+        info.className = "document-info";
 
-        const openButton = document.createElement("button");
-        openButton.textContent = "Open";
+        const icon = document.createElement("div");
+        icon.className = "document-icon";
+        icon.textContent = "TXT";
 
-        openButton.addEventListener("click", async () => {
-            openButton.disabled = true;
-            openButton.textContent = "Loading...";
+        const details = document.createElement("div");
+        details.className = "document-details";
 
-            try {
-                const { data, error } = await supabaseClient
-                    .storage
-                    .from("cube-storage")
-                    .createSignedUrl(file.name, 3600);
+        const name = document.createElement("div");
+        name.className = "document-name";
+        name.textContent = displayName(file.name);
 
-                if (error) {
-                    throw error;
-                }
+        const type = document.createElement("div");
+        type.className = "document-type";
+        type.textContent = "Text document";
 
-                window.open(
-                    data.signedUrl,
-                    "_blank",
-                    "noopener"
-                );
+        details.appendChild(name);
+        details.appendChild(type);
 
-            } catch (error) {
-                console.error("File opening error:", error);
-                alert("Could not open file: " + error.message);
+        info.appendChild(icon);
+        info.appendChild(details);
 
-            } finally {
-                openButton.disabled = false;
-                openButton.textContent = "Open";
-            }
+        const actions = document.createElement("div");
+        actions.className = "document-actions";
+
+        const previewButton = document.createElement("button");
+        previewButton.textContent = "Preview";
+        previewButton.addEventListener("click", () => {
+            previewFile(file.name);
         });
 
-        fileBox.appendChild(name);
-        fileBox.appendChild(openButton);
-        fileList.appendChild(fileBox);
+        const downloadButton = document.createElement("button");
+        downloadButton.textContent = "Download";
+        downloadButton.addEventListener("click", () => {
+            downloadFile(file.name);
+        });
+
+        actions.appendChild(previewButton);
+        actions.appendChild(downloadButton);
+
+        card.appendChild(info);
+        card.appendChild(actions);
+
+        fileList.appendChild(card);
     });
+}
+
+async function previewFile(fileName) {
+    previewTitle.textContent = displayName(fileName);
+    previewText.textContent = "Loading preview...";
+
+    previewModal.style.display = "flex";
+
+    const { data, error } = await supabaseClient
+        .storage
+        .from("cube-storage")
+        .download(fileName);
+
+    if (error) {
+        previewText.textContent = "Unable to preview document: " + error.message;
+        return;
+    }
+
+    previewText.textContent = await data.text();
+}
+
+async function downloadFile(fileName) {
+    const { data, error } = await supabaseClient
+        .storage
+        .from("cube-storage")
+        .download(fileName);
+
+    if (error) {
+        fileStatus.textContent = "Download failed: " + error.message;
+        return;
+    }
+
+    const url = URL.createObjectURL(data);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = displayName(fileName);
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 1000);
 }
 
 searchBox.addEventListener("input", () => {
     const search = searchBox.value.toLowerCase();
 
-    const filteredFiles = uploadedFiles.filter(file =>
-        file.name.toLowerCase().includes(search)
+    const filtered = documents.filter(file =>
+        displayName(file.name).toLowerCase().includes(search)
     );
 
-    displayFiles(filteredFiles);
+    displayDocuments(filtered);
 });
 
-loadFiles();
+closePreview.addEventListener("click", () => {
+    previewModal.style.display = "none";
+});
+
+previewModal.addEventListener("click", event => {
+    if (event.target === previewModal) {
+        previewModal.style.display = "none";
+    }
+});
+
+loadDocuments();
+```
