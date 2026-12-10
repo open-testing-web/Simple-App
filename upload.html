@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Cube | Upload</title>
+</head>
+<body>
+    <header>
+        <a href="index.html"><h1 class="cube-title">CUBE</h1></a>
+        <a href="docs.html"><button>Docs</button></a>
+        <a href="videos.html"><button>Videos</button></a>
+        <a href="upload.html"><button>Upload</button></a>
+    </header>
+    <h1>Docs</h1>
+    <div id="toastContainer"></div>
+    <hr>
+    <br>
+   <div class="docs-title">
+
+    <form method="post" enctype="multipart/form-data">
+
+        <label>Upload:</label>
+
+        <div class="file-upload-wrapper">
+
+            <input
+                type="file"
+                accept=".txt"
+                id="fileInput"
+                hidden
+            >
+
+            <label for="fileInput" class="file-picker">
+                Choose File
+            </label>
+
+            <div id="selectedFile" class="selected-file" style="display: none;">
+
+                <icon-placeholder></icon-placeholder>
+
+                <span id="fileName">filename.txt</span>
+
+                <button type="button" id="clearFile" title="Remove file" class="x-btn">
+                    ×
+                </button>
+
+            </div>
+
+        </div>
+
+        <button type="button" id="uploadBtn" style="display: none;" title="Upload">
+            Upload
+        </button>
+    </form>
+
+</div>
+    <footer class="home-bottom">
+        © 2026. All Rights Reserved
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+    <script src="upload-script.js"></script>
+    <script src="notification.js"></script>
+    <script src="upload.js"></script>
+</body>
+</html>
