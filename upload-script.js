@@ -68,8 +68,17 @@ uploadBtn.addEventListener("click", async function (event) {
             });
 
         if (error) {
-            throw error;
-        }
+    console.log("SUPABASE UPLOAD ERROR:", error);
+
+    alert(
+        "Upload Error\n\n" +
+        "Message: " + error.message + "\n" +
+        "Status: " + error.statusCode + "\n" +
+        "Error: " + error.error
+    );
+
+    throw error;
+}
 
         showToast({
             type: "success",
