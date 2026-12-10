@@ -2,6 +2,14 @@
 const fileInput = document.getElementById("fileInput");
 const uploadBtn = document.getElementById("uploadBtn");
 
+fileInput.addEventListener("change", function () {
+    if (fileInput.files.length > 0) {
+        uploadBtn.style.display = "inline-block";
+    } else {
+        uploadBtn.style.display = "none";
+    }
+});
+
 uploadBtn.addEventListener("click", async function (event) {
     event.preventDefault();
 
