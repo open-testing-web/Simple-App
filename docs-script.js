@@ -1,4 +1,3 @@
-```javascript
 const fileList = document.getElementById("fileList");
 const fileStatus = document.getElementById("fileStatus");
 const searchBox = document.getElementById("searchBox");
