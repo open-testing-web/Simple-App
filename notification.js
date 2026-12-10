@@ -153,29 +153,3 @@ function showToast(notification) {
     setTimeout(removeToast, Math.max(0, duration));
 
 }
-
-
-// ==========================================
-// BUTTON CONNECTIONS
-// ==========================================
-
-// Upload button
-document.getElementById("uploadBtn")?.addEventListener("click", () => {
-    showToast(notifications.upload);
-});
-
-
-// ==========================================
-// EXAMPLE: ADD MORE BUTTONS
-// ==========================================
-
-// document.getElementById("downloadBtn")?.addEventListener("click", () => {
-//     showToast(notifications.download);
-// });
-
-
-// ==========================================
-// MANUAL NOTIFICATION EXAMPLE
-// ==========================================
-
-// showToast(notifications.info);
