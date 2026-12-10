@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,36 +10,58 @@
 </head>
 <body>
     <header>
-        <a href="index.html"><h1 class="cube-title" title="Home">CUBE</h1></a>
-    <a href="docs.html"><button title="Docs">Docs</button></a>
-    <a href="videos.html"><button title="Videos">Videos</button></a>
-    <a href="upload.html"><button title="Upload">Upload</button></a>
-    <a href="link.html"><button>Link</button></a>
+        <a href="index.html">
+            <h1 class="cube-title" title="Home">CUBE</h1>
+        </a>
+        <a href="docs.html"><button title="Docs">Docs</button></a>
+        <a href="videos.html"><button title="Videos">Videos</button></a>
+        <a href="upload.html"><button title="Upload">Upload</button></a>
+        <a href="link.html"><button>Link</button></a>
     </header>
+
     <h1>Docs</h1>
     <hr>
     <br>
+
     <div class="docs-title">
-    <label>Search: </label>
-    <input
-        id="searchBox"
-        placeholder="Search documents..."
-        type="search"
-        spellcheck="true"
-        class="search-box"
-    >
-</div>
-<div id="fileStatus">Loading documents...</div>
-<div id="fileList"></div>
+        <label for="searchBox">Search:</label>
+        <input
+            id="searchBox"
+            placeholder="Search documents..."
+            type="search"
+            spellcheck="true"
+            class="search-box"
+        >
+    </div>
+
+    <div id="fileStatus">Loading documents...</div>
+    <div id="fileList"></div>
+
+    <div id="previewModal" class="preview-modal">
+        <div class="preview-content">
+            <div class="preview-header">
+                <h2 id="previewTitle">Document Preview</h2>
+                <button id="closePreview" title="Close preview">×</button>
+            </div>
+            <pre id="previewText"></pre>
+        </div>
+    </div>
+
     <footer class="docs-tabs">
         <button title="Math">Math</button>
         <button title="Science">Science</button>
         <button title="Social Studies">Social Studies</button>
         <button title="ELA">ELA</button>
     </footer>
-    <footer class="bottom">© 2026. All Rights Reserved | <a href="terms-of-service.html">Terms of Service</a></footer>
+
+    <footer class="bottom">
+        © 2026. All Rights Reserved |
+        <a href="terms-of-service.html">Terms of Service</a>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <script src="docs-script.js"></script>
 </body>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
-<script src="docs-script.js"></script>
 </html>
+```
