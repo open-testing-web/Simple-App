@@ -6,10 +6,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const previewModal = document.getElementById("previewModal");
     const previewTitle = document.getElementById("previewTitle");
-    const previewText = document.getElementById("previewText");
     const closePreview = document.getElementById("closePreview");
 
     let documents = [];
+    let previewURL = null;
 
     function displayName(name) {
         return name.replace(
@@ -19,12 +19,12 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function loadDocuments() {
-        fileStatus.textContent = "Connecting to CUBE storage...";
+        fileStatus.textContent = "Loading documents...";
         fileList.innerHTML = "";
 
         try {
             if (typeof supabaseClient === "undefined") {
-                throw new Error("Supabase client not found. Check supabase.js.");
+                throw new Error("Supabase client not found.");
             }
 
             const { data, error } = await supabaseClient
@@ -39,20 +39,18 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
                 });
 
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
             documents = (data || []).filter(file =>
                 file.name &&
-                file.name.toLowerCase().endsWith(".txt")
+                file.name.toLowerCase().endsWith(".pdf")
             );
 
             displayDocuments(documents);
 
         } catch (error) {
             console.error("CUBE Docs Error:", error);
-            fileStatus.textContent = "Error: " + error.message;
+            fileStatus.textContent = "Error loading documents: " + error.message;
         }
     }
 
@@ -61,16 +59,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (files.length === 0) {
             fileStatus.textContent = documents.length === 0
-                ? "No text documents found."
+                ? "No PDF documents found."
                 : "No documents match your search.";
             return;
         }
 
-        fileStatus.textContent =
-            files.length + " document(s) found.";
+        fileStatus.textContent = files.length + " PDF document(s) found.";
 
         files.forEach(file => {
-
             const card = document.createElement("div");
             card.className = "document-card";
 
@@ -79,7 +75,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const icon = document.createElement("div");
             icon.className = "document-icon";
-            icon.textContent = "TXT";
+            icon.textContent = "PDF";
 
             const details = document.createElement("div");
             details.className = "document-details";
@@ -90,7 +86,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const type = document.createElement("div");
             type.className = "document-type";
-            type.textContent = "Text document";
+            type.textContent = "PDF Document";
 
             details.appendChild(name);
             details.appendChild(type);
@@ -104,14 +100,14 @@ document.addEventListener("DOMContentLoaded", function () {
             const previewButton = document.createElement("button");
             previewButton.textContent = "Preview";
 
-            previewButton.addEventListener("click", function () {
+            previewButton.addEventListener("click", () => {
                 previewFile(file.name);
             });
 
             const downloadButton = document.createElement("button");
             downloadButton.textContent = "Download";
 
-            downloadButton.addEventListener("click", function () {
+            downloadButton.addEventListener("click", () => {
                 downloadFile(file.name);
             });
 
@@ -125,27 +121,41 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    async function getPDF(fileName) {
+        const { data, error } = await supabaseClient
+            .storage
+            .from("cube-storage")
+            .download(fileName);
+
+        if (error) throw error;
+
+        return data;
+    }
+
     async function previewFile(fileName) {
         previewTitle.textContent = displayName(fileName);
-        previewText.textContent = "Loading preview...";
+
+        const frame = document.getElementById("previewFrame");
+        frame.src = "about:blank";
+
         previewModal.style.display = "flex";
 
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+            previewURL = null;
+        }
+
         try {
-            const { data, error } = await supabaseClient
-                .storage
-                .from("cube-storage")
-                .download(fileName);
+            const pdf = await getPDF(fileName);
 
-            if (error) {
-                throw error;
-            }
-
-            previewText.textContent = await data.text();
+            previewURL = URL.createObjectURL(pdf);
+            frame.src = previewURL;
 
         } catch (error) {
             console.error("Preview Error:", error);
-            previewText.textContent =
-                "Could not preview document: " + error.message;
+            frame.src = "about:blank";
+            fileStatus.textContent = "Preview failed: " + error.message;
+            previewModal.style.display = "none";
         }
     }
 
@@ -153,16 +163,9 @@ document.addEventListener("DOMContentLoaded", function () {
         fileStatus.textContent = "Preparing download...";
 
         try {
-            const { data, error } = await supabaseClient
-                .storage
-                .from("cube-storage")
-                .download(fileName);
+            const pdf = await getPDF(fileName);
 
-            if (error) {
-                throw error;
-            }
-
-            const url = URL.createObjectURL(data);
+            const url = URL.createObjectURL(pdf);
             const link = document.createElement("a");
 
             link.href = url;
@@ -172,18 +175,48 @@ document.addEventListener("DOMContentLoaded", function () {
             link.click();
             link.remove();
 
-            setTimeout(function () {
+            setTimeout(() => {
                 URL.revokeObjectURL(url);
-            }, 1000);
+            }, 2000);
 
             fileStatus.textContent = "Download started.";
 
         } catch (error) {
             console.error("Download Error:", error);
-            fileStatus.textContent =
-                "Download failed: " + error.message;
+            fileStatus.textContent = "Download failed: " + error.message;
         }
     }
 
-    searchBox.addEventListener("input", function () {
-        const search = searchBox.value.toLowerCase().trim
+    function closePreviewWindow() {
+        previewModal.style.display = "none";
+
+        const frame = document.getElementById("previewFrame");
+        frame.src = "about:blank";
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+            previewURL = null;
+        }
+    }
+
+    searchBox.addEventListener("input", () => {
+        const search = searchBox.value.toLowerCase().trim();
+
+        const filtered = documents.filter(file =>
+            displayName(file.name).toLowerCase().includes(search)
+        );
+
+        displayDocuments(filtered);
+    });
+
+    closePreview.addEventListener("click", closePreviewWindow);
+
+    previewModal.addEventListener("click", event => {
+        if (event.target === previewModal) {
+            closePreviewWindow();
+        }
+    });
+
+    loadDocuments();
+
+});

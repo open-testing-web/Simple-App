@@ -1,28 +1,11 @@
-
 const fileInput = document.getElementById("fileInput");
 const uploadBtn = document.getElementById("uploadBtn");
-const selectedFile = document.getElementById("selectedFile");
-const fileName = document.getElementById("fileName");
-const clearFile = document.getElementById("clearFile");
 
-function updateFileDisplay() {
-    const file = fileInput.files[0];
+fileInput.accept = ".pdf,application/pdf";
 
-    if (file) {
-        fileName.textContent = file.name;
-        selectedFile.style.display = "flex";
-        uploadBtn.style.display = "inline-block";
-    } else {
-        selectedFile.style.display = "none";
-        uploadBtn.style.display = "none";
-    }
-}
-
-fileInput.addEventListener("change", updateFileDisplay);
-
-clearFile.addEventListener("click", function () {
-    fileInput.value = "";
-    updateFileDisplay();
+fileInput.addEventListener("change", function () {
+    uploadBtn.style.display =
+        fileInput.files.length > 0 ? "inline-block" : "none";
 });
 
 uploadBtn.addEventListener("click", async function (event) {
@@ -31,25 +14,15 @@ uploadBtn.addEventListener("click", async function (event) {
     const file = fileInput.files[0];
 
     if (!file) {
-        showToast(notifications.uploadError);
+        alert("Please select a PDF first.");
         return;
     }
 
-    if (!file.name.toLowerCase().endsWith(".pdf")) {
-        showToast({
-            type: "error",
-            title: "Invalid File",
-            message: "Only .txt files are allowed."
-        });
-        return;
-    }
-
-    if (typeof supabaseClient === "undefined") {
-        showToast({
-            type: "error",
-            title: "Connection Error",
-            message: "Supabase has not been initialized."
-        });
+    if (
+        file.type !== "application/pdf" &&
+        !file.name.toLowerCase().endsWith(".pdf")
+    ) {
+        alert("Only PDF files are supported.");
         return;
     }
 
@@ -63,7 +36,7 @@ uploadBtn.addEventListener("click", async function (event) {
             .storage
             .from("cube-storage")
             .upload(uniqueName, file, {
-                contentType: "pdf",
+                contentType: "application/pdf",
                 upsert: false
             });
 
@@ -71,31 +44,15 @@ uploadBtn.addEventListener("click", async function (event) {
             throw error;
         }
 
-        showToast({
-            type: "success",
-            title: "Upload Complete",
-            message: "Your document has been uploaded successfully!"
-        });
-
-        window.lastUploadedFile = {
-            name: file.name,
-            path: data.path
-        };
+        alert("PDF uploaded successfully!");
 
         fileInput.value = "";
-        updateFileDisplay();
+        uploadBtn.style.display = "none";
 
     } catch (error) {
-        console.error("Upload error:", error);
-
-        showToast({
-            type: "error",
-            title: "Upload Failed",
-            message: error.message || "Something went wrong."
-        });
-
-    } finally {
-        uploadBtn.disabled = false;
-        uploadBtn.textContent = "Upload";
+        alert("Upload failed: " + error.message);
     }
+
+    uploadBtn.disabled = false;
+    uploadBtn.textContent = "Upload";
 });
