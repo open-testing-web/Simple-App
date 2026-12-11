@@ -155,3 +155,46 @@ async function downloadFile(fileName) {
             throw error;
         }
 
+        const url = URL.createObjectURL(data);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = displayName(fileName);
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 1000);
+
+        fileStatus.textContent = "Download started.";
+
+    } catch (error) {
+        fileStatus.textContent = "Download failed: " + error.message;
+    }
+}
+
+searchBox.addEventListener("input", () => {
+    const search = searchBox.value.toLowerCase().trim();
+
+    const filtered = documents.filter(file =>
+        displayName(file.name).toLowerCase().includes(search)
+    );
+
+    displayDocuments(filtered);
+});
+
+closePreview.addEventListener("click", () => {
+    previewModal.style.display = "none";
+});
+
+previewModal.addEventListener("click", event => {
+    if (event.target === previewModal) {
+        previewModal.style.display = "none";
+    }
+});
+
+loadDocuments();
+```
