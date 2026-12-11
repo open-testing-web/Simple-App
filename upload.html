@@ -21,43 +21,28 @@
     <hr>
     <br>
    <div class="docs-title">
-
     <form method="post" enctype="multipart/form-data">
-
         <label>Upload:</label>
-
         <div class="file-upload-wrapper">
-
             <input
                 type="file"
                 accept=".pdf"
                 id="fileInput"
                 hidden
             >
-
             <label for="fileInput" class="file-picker">
-                Choose File
+                Choose File:
             </label>
-
             <div id="selectedFile" class="selected-file" style="display: none;">
-
                 <icon-placeholder></icon-placeholder>
-
-                <span id="fileName">filename.txt</span>
-
-                <button type="button" id="clearFile" title="Remove file" class="x-btn">
-                    ×
-                </button>
-
+                <span id="fileName">filename.pdf</span>
+                <button type="button" id="clearFile" title="Remove file" class="x-btn">×</button>
             </div>
-
         </div>
-
         <button type="button" id="uploadBtn" style="display: none;" title="Upload">
             Upload
         </button>
     </form>
-
 </div>
     <footer class="home-bottom">
         © 2026. All Rights Reserved | <a href="terms-of-service.html">Terms of Service</a>
