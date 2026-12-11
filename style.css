@@ -397,6 +397,6 @@ input[type="file"]::file-selector-button:hover {
     font-weight: bold;
 }
 
-.x-btn {
-    border: none;
+.center {
+    align-items: center;
 }
