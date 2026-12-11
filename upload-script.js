@@ -35,7 +35,7 @@ uploadBtn.addEventListener("click", async function (event) {
         return;
     }
 
-    if (!file.name.toLowerCase().endsWith(".txt")) {
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
         showToast({
             type: "error",
             title: "Invalid File",
@@ -63,7 +63,7 @@ uploadBtn.addEventListener("click", async function (event) {
             .storage
             .from("cube-storage")
             .upload(uniqueName, file, {
-                contentType: "text/plain",
+                contentType: "pdf",
                 upsert: false
             });
 
