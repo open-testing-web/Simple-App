@@ -5,6 +5,18 @@
     const searchBox = document.getElementById("searchBox");
 
     let documents = [];
+    let selectedCategory = "All";
+
+    const categories = [
+        "All",
+        "Math",
+        "Science",
+        "English",
+        "History",
+        "Technology",
+        "Art",
+        "Other"
+    ];
 
     const style = document.createElement("style");
     style.textContent = `
@@ -14,6 +26,16 @@
             gap: 10px;
             padding: 15px;
             padding-bottom: 180px;
+        }
+
+        #categoryFilter {
+            margin: 10px 15px;
+            padding: 10px;
+            border: 2px solid #9ABDDC;
+            border-radius: 8px;
+            background: #F5FBFF;
+            color: #6489a8;
+            font-size: 15px;
         }
 
         .cube-document {
@@ -65,6 +87,16 @@
             margin-top: 5px;
         }
 
+        .cube-document-category {
+            color: #6489a8;
+            background: #d1e8fa;
+            border-radius: 6px;
+            display: inline-block;
+            padding: 4px 8px;
+            margin-top: 7px;
+            font-size: 12px;
+        }
+
         .cube-download-button {
             flex-shrink: 0;
             min-width: 110px;
@@ -82,13 +114,44 @@
             }
         }
     `;
+
     document.head.appendChild(style);
+
+    const categoryFilter = document.createElement("select");
+    categoryFilter.id = "categoryFilter";
+
+    categories.forEach(category => {
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category === "All"
+            ? "All Categories"
+            : category;
+
+        categoryFilter.appendChild(option);
+    });
+
+    fileList.parentNode.insertBefore(categoryFilter, fileList);
+
+    categoryFilter.addEventListener("change", () => {
+        selectedCategory = categoryFilter.value;
+        filterDocuments();
+    });
 
     function displayName(name) {
         return name.replace(
             /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/i,
             ""
         );
+    }
+
+    function getCategory(file) {
+        const parts = file.fullPath.split("/");
+
+        if (parts.length > 1 && categories.includes(parts[0])) {
+            return parts[0];
+        }
+
+        return "Other";
     }
 
     function formatDate(date) {
@@ -147,7 +210,7 @@
         if (files.length === 0) {
             fileStatus.textContent = documents.length === 0
                 ? "No PDF documents found."
-                : "No documents match your search.";
+                : "No documents match your filters.";
             return;
         }
 
@@ -176,7 +239,11 @@
             date.className = "cube-document-date";
             date.textContent = formatDate(file.created_at);
 
-            details.append(name, date);
+            const category = document.createElement("div");
+            category.className = "cube-document-category";
+            category.textContent = getCategory(file);
+
+            details.append(name, date, category);
             info.append(icon, details);
 
             const downloadButton = document.createElement("button");
@@ -190,6 +257,24 @@
             card.append(info, downloadButton);
             fileList.appendChild(card);
         });
+    }
+
+    function filterDocuments() {
+        const search = searchBox.value.toLowerCase().trim();
+
+        const filtered = documents.filter(file => {
+            const matchesSearch = displayName(file.name)
+                .toLowerCase()
+                .includes(search);
+
+            const matchesCategory =
+                selectedCategory === "All" ||
+                getCategory(file) === selectedCategory;
+
+            return matchesSearch && matchesCategory;
+        });
+
+        displayDocuments(filtered);
     }
 
     async function downloadFile(file) {
@@ -238,7 +323,7 @@
 
             documents = await findPDFs();
 
-            displayDocuments(documents);
+            filterDocuments();
 
         } catch (error) {
             console.error("CUBE Docs Error:", error);
@@ -248,15 +333,7 @@
         }
     }
 
-    searchBox.addEventListener("input", () => {
-        const search = searchBox.value.toLowerCase().trim();
-
-        const filtered = documents.filter(file =>
-            displayName(file.name).toLowerCase().includes(search)
-        );
-
-        displayDocuments(filtered);
-    });
+    searchBox.addEventListener("input", filterDocuments);
 
     loadDocuments();
 })();
